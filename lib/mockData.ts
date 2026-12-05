@@ -226,62 +226,9 @@ export const frameNumber = new Map(
 );
 
 // ── Films ───────────────────────────────────────────────────────────────
+// The Videos page list lives in content/videos.ts (order = page order).
 
-export type Video = {
-  id: string;
-  /** Full-length cut with sound — loads only when the theater opens. */
-  src: string;
-  poster: string;
-  /** Short silent loop (scripts/make-previews.mjs) autoplayed while scrolling. */
-  preview: string;
-  /** First frame of the preview, so poster → video swaps seamlessly. */
-  still: string;
-  title: string;
-  /** Verified context only (from the user or their own file names). */
-  meta?: string;
-  year?: string;
-  /** Display aspect ratio (w / h) — phone exports are often 9:16 stored
-   *  anamorphically; scripts/make-previews.mjs prints the true value. */
-  ratio: number;
-  /** Format badge, e.g. "16:9". */
-  label: string;
-};
-
-const VIDEO_DIR = "/assets/videos/aftermovies";
-
-const v = (
-  id: string,
-  slug: string,
-  ratio: number,
-  label: string,
-  title: string,
-  meta?: string,
-  year?: string
-): Video => ({
-  id,
-  src: `${VIDEO_DIR}/${slug}.mp4`,
-  poster: `${VIDEO_DIR}/${slug}-poster.jpg`,
-  preview: `${VIDEO_DIR}/${slug}-preview.mp4`,
-  still: `${VIDEO_DIR}/${slug}-preview.jpg`,
-  title,
-  meta,
-  year,
-  ratio,
-  label,
-});
-
-export const videos: Video[] = [
-  v("v01", "thrulenses-reel", 1.7778, "16:9", "THRULENSES670", "FEATURED CUT"),
-  v("v10", "halloween-2026", 0.5625, "9:16", "HALLOWEEN", undefined, "2026"),
-  v("v03", "aerotechno-fest", 0.5625, "9:16", "AEROTECHNO FESTIVAL", "MEDELLÍN"),
-  v("v06", "urban-fest-2025", 1.7778, "16:9", "URBAN FEST", "MEDELLÍN", "2025"),
-  v("v04", "fiesta-del-diablo", 1.7778, "16:9", "FIESTA DEL DIABLO"),
-  v("v07", "genesis-aftermovie", 1.7778, "16:9", "GENESIS", "AFTERMOVIE"),
-  v("v05", "mija", 0.5797, "9:16", "MIJA"),
-  v("v08", "maluna-fest", 0.5627, "9:16", "MALUNA FEST"),
-  v("v09", "psicoddelic", 0.5625, "9:16", "PSICODDELIC", "VHS CUT"),
-  v("v02", "lilith", 0.5625, "9:16", "LILITH"),
-];
+export { videos, type Video } from "@/lib/videos";
 
 // ── Index ───────────────────────────────────────────────────────────────
 

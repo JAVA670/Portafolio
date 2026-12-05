@@ -1,9 +1,9 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { SectionHead } from "@/components/fx/SectionHead";
 import { ImageReveal } from "@/components/fx/ImageReveal";
-import { AutoVideo } from "@/components/ui/AutoVideo";
+import { FilmPreview } from "@/components/ui/FilmPreview";
 import { VideoModal } from "@/components/sections/VideoModal";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { Sigil } from "@/components/chrome/Sigil";
@@ -11,45 +11,11 @@ import { ThornCorners } from "@/components/chrome/ThornCorners";
 import { ChromeCorners } from "@/components/chrome/Ornaments";
 import { contact, videos, type Video } from "@/lib/mockData";
 
+/** Order is exactly content/videos.ts: the first film is featured, the rest follow. */
 const [featured, ...rest] = videos;
+const featuredVertical = featured.ratio < 1;
 
-/**
- * The wall below the featured cut follows each film's real shape:
- * landscape films pair up wide/narrow, vertical (phone 9:16) films sit
- * three to a row as portrait tiles — rows alternate so the rhythm never
- * reads as a uniform thumbnail grid. The Instagram panel fills the first
- * landscape row with a free slot (or closes the wall).
- */
-type WallRow = { kind: "land" | "tall"; items: Video[] };
-
-const wallRows: WallRow[] = (() => {
-  const land = rest.filter((v) => v.ratio >= 1);
-  const tall = rest.filter((v) => v.ratio < 1);
-  const rows: WallRow[] = [];
-  for (let li = 0, ti = 0, turn = 0; li < land.length || ti < tall.length; turn++) {
-    if ((turn % 2 === 0 && li < land.length) || ti >= tall.length) {
-      rows.push({ kind: "land", items: land.slice(li, li + 2) });
-      li += 2;
-    } else {
-      rows.push({ kind: "tall", items: tall.slice(ti, ti + 3) });
-      ti += 3;
-    }
-  }
-  return rows;
-})();
-
-const panelRow = wallRows.findIndex((row) => row.kind === "land" && row.items.length === 1);
-const wallOrder = wallRows.flatMap((row) => row.items);
-
-type TileShape = "wide" | "narrow" | "tall";
-
-const TILE: Record<TileShape, { col: string; frame: string; title: string }> = {
-  wide: { col: "md:col-span-7", frame: "aspect-video", title: "text-[clamp(28px,3vw,52px)]" },
-  narrow: { col: "md:col-span-5", frame: "aspect-video md:aspect-auto md:h-full", title: "text-[clamp(28px,3vw,52px)]" },
-  tall: { col: "md:col-span-4", frame: "aspect-[4/5] md:aspect-[2/3]", title: "text-[clamp(26px,2.4vw,42px)]" },
-};
-
-const metaLine = (video: Video) => [video.meta, video.year].filter(Boolean).join(" — ");
+const metaLine = (video: Video) => video.meta ?? "";
 
 /** Thorn-star record light + running number. */
 function LiveTag({ index }: { index: number }) {
@@ -65,56 +31,62 @@ function LiveTag({ index }: { index: number }) {
 function TitlePlate({ title, meta, size }: { title: string; meta: string; size: string }) {
   return (
     <span className="cut-sm block min-w-0 max-w-full bg-void px-3 pb-2 pt-2.5 md:px-4">
-      <span className={`display block truncate ${size}`}>
-        {title}
-      </span>
-      <span className="meta mt-1 block text-strobe/80">{meta || " "}</span>
+      <span className={`display line-clamp-2 block break-words ${size}`}>{title}</span>
+      <span className="meta mt-1 block truncate text-strobe/80">{meta || " "}</span>
     </span>
   );
 }
 
+/**
+ * One film on the wall. Tiles sit in justified rows: each grows in
+ * proportion to its aspect ratio from a basis of ratio × row height, so
+ * every film keeps its true shape, rows fill the width exactly and the
+ * order is precisely the list order. Phones: two verticals or one
+ * landscape per row.
+ */
 function FilmTile({
   video,
-  shape,
-  delay = 0,
+  index,
   onPlay,
 }: {
   video: Video;
-  shape: TileShape;
-  delay?: number;
+  index: number;
   onPlay: (video: Video) => void;
 }) {
   const { t } = useLanguage();
-  const tile = TILE[shape];
-  const index = wallOrder.indexOf(video) + 2;
+  const narrow = video.ratio < 1;
   return (
     <button
       type="button"
       data-cursor="PLAY"
       onClick={() => onPlay(video)}
-      className={`group relative block w-full text-left ${tile.col}`}
+      className="group relative block min-w-0 grow-[var(--r)] basis-[calc(var(--r)*var(--h))] text-left"
+      style={{ ["--r" as string]: video.ratio }}
       aria-label={`${t.films.sound}: ${video.title}`}
     >
-      <ImageReveal className={`bg-ink ${tile.frame}`} delay={delay}>
-        <AutoVideo
-          src={video.preview}
-          poster={video.still}
-          className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+      <ImageReveal className="w-full bg-ink" style={{ aspectRatio: video.ratio }} delay={(index % 3) * 0.06}>
+        <FilmPreview
+          video={video}
+          className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
         />
       </ImageReveal>
 
       <span className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-hairline transition-shadow duration-150 ease-linear group-hover:ring-strobe/70" aria-hidden />
       <ThornCorners />
 
-      <span className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 md:p-4">
-        <span className="flex items-start justify-between gap-3">
+      <span className="pointer-events-none absolute inset-0 flex flex-col justify-between p-2.5 md:p-3.5">
+        <span className="flex items-start justify-between gap-2">
           <LiveTag index={index} />
-          <span className="cut-sm meta bg-void px-2.5 py-1 text-strobe">{video.label}</span>
+          <span className="cut-sm meta bg-void px-2 py-1 text-strobe">{video.label}</span>
         </span>
-        <span className="flex items-end justify-between gap-3">
-          <TitlePlate title={video.title} meta={metaLine(video)} size={tile.title} />
-          <span className="cut-sm flex h-11 shrink-0 items-center gap-2 bg-strobe px-3.5 font-mono text-[11px] uppercase tracking-[0.15em] text-void transition-colors duration-150 ease-linear group-hover:chrome-plate group-hover:text-void md:h-12">
-            ▶<span className="hidden lg:inline">{t.films.play}</span>
+        <span className="flex items-end justify-between gap-2">
+          <TitlePlate
+            title={video.title}
+            meta={metaLine(video)}
+            size={narrow ? "text-[clamp(18px,1.7vw,30px)]" : "text-[clamp(24px,2.6vw,46px)]"}
+          />
+          <span className="cut-sm flex h-9 shrink-0 items-center gap-2 bg-strobe px-3 font-mono text-[11px] uppercase tracking-[0.15em] text-void transition-colors duration-150 ease-linear group-hover:chrome-plate group-hover:text-void md:h-11">
+            ▶{!narrow && <span className="hidden lg:inline">{t.films.play}</span>}
           </span>
         </span>
       </span>
@@ -123,16 +95,20 @@ function FilmTile({
 }
 
 /** Closing panel: more cuts live on Instagram. */
-function InstagramPanel({ className = "" }: { className?: string }) {
+function InstagramPanel() {
   const { t } = useLanguage();
   return (
-    <div className={`relative ${className}`}>
+    <div
+      className="relative min-w-0 basis-full md:grow-[var(--r)] md:basis-[calc(var(--r)*var(--h))]"
+      // A wide closing tile: it shares the last row and stretches to its height.
+      style={{ ["--r" as string]: 2.5 }}
+    >
       <a
         href={contact.instagramUrl}
         target="_blank"
         rel="noopener noreferrer"
         data-cursor="OPEN"
-        className="cut-lg group relative flex h-full min-h-[240px] flex-col justify-between gap-6 overflow-hidden bg-ink p-5 transition-colors duration-150 ease-linear hover:bg-steel md:min-h-[320px] md:p-8"
+        className="cut-lg group relative flex h-full min-h-[240px] flex-col justify-between gap-6 overflow-hidden bg-ink p-5 transition-colors duration-150 ease-linear hover:bg-steel md:p-8"
       >
         <span className="flex items-start justify-between gap-3">
           <span className="meta flex items-center gap-2 text-strobe">
@@ -175,14 +151,15 @@ export function Films() {
           type="button"
           data-cursor="PLAY"
           onClick={() => setPlaying(featured)}
-          className="group relative block w-full text-left"
+          className={`group relative block text-left ${
+            featuredVertical ? "mx-auto w-full max-w-[calc(82svh*0.5625)]" : "w-full"
+          }`}
           aria-label={`${t.films.sound}: ${featured.title}`}
         >
-          <ImageReveal className="aspect-[4/5] bg-ink sm:aspect-video">
-            <AutoVideo
-              src={featured.preview}
-              poster={featured.still}
-              className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
+          <ImageReveal className={`bg-ink ${featuredVertical ? "aspect-[9/16]" : "aspect-[4/5] sm:aspect-video"}`}>
+            <FilmPreview
+              video={featured}
+              className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
             />
           </ImageReveal>
           <ThornCorners always />
@@ -204,27 +181,12 @@ export function Films() {
         </button>
       </div>
 
-      {/* Wall of live previews — tiles follow each film's real shape */}
-      <div className="shell mt-3 grid grid-cols-1 gap-3 md:grid-cols-12">
-        {wallRows.map((row, r) => {
-          if (row.kind === "tall") {
-            return row.items.map((video, i) => (
-              <FilmTile key={video.id} video={video} shape="tall" delay={i * 0.08} onPlay={setPlaying} />
-            ));
-          }
-          const [first, second] = row.items;
-          return (
-            <Fragment key={`row-${r}`}>
-              <FilmTile video={first} shape="wide" onPlay={setPlaying} />
-              {second ? (
-                <FilmTile video={second} shape="narrow" delay={0.08} onPlay={setPlaying} />
-              ) : (
-                r === panelRow && <InstagramPanel className="md:col-span-5" />
-              )}
-            </Fragment>
-          );
-        })}
-        {panelRow === -1 && <InstagramPanel className="md:col-span-12" />}
+      {/* Wall of live previews — exact list order, every film at its true shape */}
+      <div className="shell mt-3 flex flex-wrap gap-3 [--h:240px] md:[--h:290px] xl:[--h:330px]">
+        {rest.map((video, i) => (
+          <FilmTile key={video.id} video={video} index={i + 2} onPlay={setPlaying} />
+        ))}
+        <InstagramPanel />
       </div>
 
       <VideoModal video={playing} onClose={() => setPlaying(null)} />

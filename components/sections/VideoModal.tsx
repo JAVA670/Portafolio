@@ -4,7 +4,15 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import type { Video } from "@/lib/mockData";
+import type { Video } from "@/lib/videos";
+
+/** Full player with sound for streamed films (privacy-friendly hosts). */
+function embedUrl(video: Video) {
+  if (video.kind === "youtube") {
+    return `https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+  }
+  return `https://player.vimeo.com/video/${video.vimeoId}?autoplay=1&byline=0&title=0&portrait=0&dnt=1`;
+}
 import { Sigil } from "@/components/chrome/Sigil";
 
 type VideoModalProps = {
@@ -59,21 +67,38 @@ export function VideoModal({ video, onClose }: VideoModalProps) {
           </div>
 
           <div className="flex min-h-0 flex-1 items-center justify-center p-3 sm:p-8" onClick={onClose}>
-            <video
-              key={video.id}
-              src={video.src}
-              poster={video.poster}
-              controls
-              autoPlay
-              playsInline
-              className="max-h-full max-w-full"
-              style={{ aspectRatio: video.ratio }}
-              onClick={(e) => e.stopPropagation()}
-            />
+            {video.kind === "file" ? (
+              <video
+                key={video.id}
+                src={video.src}
+                poster={video.poster}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-full max-w-full"
+                style={{ aspectRatio: video.ratio }}
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : (
+              <div
+                className="relative max-h-full w-full"
+                style={{ aspectRatio: video.ratio, maxWidth: `calc((100svh - 9rem) * ${video.ratio})` }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <iframe
+                  key={video.id}
+                  src={embedUrl(video)}
+                  title={video.title}
+                  className="absolute inset-0 h-full w-full border-0"
+                  allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                  allowFullScreen
+                />
+              </div>
+            )}
           </div>
 
           <div className="shell flex shrink-0 items-center justify-between gap-4 border-t border-hairline py-3">
-            <p className="meta">{[video.meta, video.year].filter(Boolean).join(" — ") || video.title}</p>
+            <p className="meta">{video.meta || video.title}</p>
             <p className="meta">{video.label}</p>
           </div>
         </motion.div>
