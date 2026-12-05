@@ -18,16 +18,19 @@ const EASE = [0.77, 0, 0.175, 1] as const;
 export function ImageReveal({
   children,
   className = "",
+  style,
   delay = 0,
 }: {
   children: React.ReactNode;
   className?: string;
+  style?: React.CSSProperties;
   delay?: number;
 }) {
   const reduceMotion = useReducedMotion();
   return (
     <motion.div
       className={`relative ${className}`}
+      style={style}
       initial={reduceMotion ? false : "hidden"}
       whileInView="shown"
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
