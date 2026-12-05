@@ -1,14 +1,21 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { Lang } from "@/lib/i18n";
 
+/** The three sections of the site, each on its own page. */
 export const NAV_LINKS = [
-  { href: "#work", key: "work" },
-  { href: "#archive", key: "archive" },
-  { href: "#films", key: "films" },
-  { href: "#booking", key: "booking" },
+  { href: "/photos", key: "photos" },
+  { href: "/videos", key: "videos" },
+  { href: "/contact", key: "contact" },
 ] as const;
+
+/** True when the current route is (or is inside) `href`. */
+export function useIsActive() {
+  const pathname = usePathname();
+  return (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function LangToggle({ className = "" }: { className?: string }) {
   const { lang, setLang } = useLanguage();

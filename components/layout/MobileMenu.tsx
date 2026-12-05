@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { LangToggle, NAV_LINKS } from "@/components/layout/nav";
+import Link from "next/link";
+import { LangToggle, NAV_LINKS, useIsActive } from "@/components/layout/nav";
 import { contact } from "@/lib/mockData";
 import { ChromeWordmark } from "@/components/hero/ChromeWordmark";
 import { ChromeDivider } from "@/components/chrome/Ornaments";
@@ -15,6 +16,7 @@ const EASE = [0.77, 0, 0.175, 1] as const;
 export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLanguage();
   const lenis = useLenis();
+  const isActive = useIsActive();
 
   useEffect(() => {
     if (!open) return;
@@ -56,17 +58,24 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
             <ChromeDivider className="mb-6 w-full opacity-90" />
             {NAV_LINKS.map((link, i) => (
               <span key={link.key} className="block overflow-hidden border-b border-hairline">
-                <motion.a
-                  href={link.href}
-                  onClick={onClose}
-                  className="flex items-baseline gap-4 py-2"
+                <motion.span
+                  className="block"
                   initial={{ y: "105%" }}
                   animate={{ y: "0%" }}
                   transition={{ duration: 0.7, ease: EASE, delay: 0.25 + i * 0.06 }}
                 >
-                  <span className="meta w-6">0{i + 1}</span>
-                  <span className="display text-[17vw]">{t.nav[link.key]}</span>
-                </motion.a>
+                  <Link
+                    href={link.href}
+                    onClick={onClose}
+                    aria-current={isActive(link.href) ? "page" : undefined}
+                    className="flex items-baseline gap-4 py-2"
+                  >
+                    <span className="meta w-6">0{i + 1}</span>
+                    <span className={`display text-[17vw] ${isActive(link.href) ? "chrome-text" : ""}`}>
+                      {t.nav[link.key]}
+                    </span>
+                  </Link>
+                </motion.span>
               </span>
             ))}
           </nav>

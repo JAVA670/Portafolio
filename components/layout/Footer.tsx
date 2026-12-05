@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LangToggle, NAV_LINKS } from "@/components/layout/nav";
 import { contact } from "@/lib/mockData";
@@ -50,10 +51,13 @@ export function Footer() {
         </div>
         <nav className="flex flex-col gap-2 md:col-span-3" aria-label="Footer">
           <span className="meta mb-2 text-dim">{t.footer.navigate}</span>
+          <Link href="/" className="snap-link meta w-fit text-strobe">
+            00 {t.hero.home}
+          </Link>
           {NAV_LINKS.map((link, i) => (
-            <a key={link.key} href={link.href} className="snap-link meta w-fit text-strobe">
+            <Link key={link.key} href={link.href} className="snap-link meta w-fit text-strobe">
               0{i + 1} {t.nav[link.key]}
-            </a>
+            </Link>
           ))}
         </nav>
         <div className="flex flex-col gap-2 md:col-span-2">
