@@ -3,10 +3,9 @@ export type Lang = "en" | "es";
 export const dictionary = {
   en: {
     nav: {
-      work: "WORK",
-      archive: "ARCHIVE",
-      films: "FILMS",
-      booking: "BOOKING",
+      photos: "PHOTOS",
+      videos: "VIDEOS",
+      contact: "CONTACT",
       book: "BOOK",
       menu: "MENU",
       close: "CLOSE",
@@ -22,11 +21,10 @@ export const dictionary = {
       localTime: "LOCAL",
       scroll: "SCROLL",
       fig: "FIG. 01 — THE INSTRUMENT",
-    },
-    lens: {
-      kicker: "FIG. 01 — THE INSTRUMENT",
-      title: "THROUGH THE LENS",
-      sub: "Every frame below was taken through this one. Keep scrolling — go inside.",
+      frames: "FRAMES",
+      films: "FILMS",
+      enquire: "BOOK / ENQUIRE",
+      home: "HOME",
     },
     studio: {
       label: "SISTER STUDIO",
@@ -35,12 +33,8 @@ export const dictionary = {
       cta: "VISIT THRULENSES STUDIO",
       nav: "STUDIO",
     },
-    intro: {
-      label: "00 — MANIFESTO",
-      text: "Concert photography and film — made from the barrier, the booth and the crowd, from warehouse nights to the biggest festival stages.",
-    },
     work: {
-      label: "01 — WORK",
+      label: "01 — PHOTOS",
       title: "THE WORK",
       sub: "EDC first — then every other night, grouped by the light it was shot in.",
       all: "ALL SERIES",
@@ -68,7 +62,7 @@ export const dictionary = {
     },
     viewer: { close: "CLOSE", prev: "PREV", next: "NEXT" },
     archive: {
-      label: "02 — ARCHIVE",
+      label: "01 — CREDITS",
       title: "THE INDEX",
       sub: "Artists, stages and the kit behind the frames.",
       artists: "ARTISTS",
@@ -77,7 +71,7 @@ export const dictionary = {
       localScene: "+ THE LOCAL SCENE",
     },
     films: {
-      label: "03 — FILMS",
+      label: "02 — VIDEOS",
       title: "MOVING IMAGE",
       sub: "Aftermovies, recaps and live sets — cut to the kick drum.",
       featured: "FEATURED",
@@ -89,7 +83,7 @@ export const dictionary = {
       follow: "FOLLOW",
     },
     booking: {
-      label: "04 — BOOKING",
+      label: "03 — CONTACT",
       title: "BOOK THE LENS",
       sub: "Promoters, festivals, artists and collectives — tell me about the night.",
       email: "EMAIL",
@@ -121,10 +115,9 @@ export const dictionary = {
   },
   es: {
     nav: {
-      work: "OBRA",
-      archive: "ARCHIVO",
-      films: "FILMS",
-      booking: "BOOKING",
+      photos: "FOTOS",
+      videos: "VIDEOS",
+      contact: "CONTACTO",
       book: "RESERVAR",
       menu: "MENÚ",
       close: "CERRAR",
@@ -140,11 +133,10 @@ export const dictionary = {
       localTime: "LOCAL",
       scroll: "SCROLL",
       fig: "FIG. 01 — EL INSTRUMENTO",
-    },
-    lens: {
-      kicker: "FIG. 01 — EL INSTRUMENTO",
-      title: "A TRAVÉS DEL LENTE",
-      sub: "Cada foto de abajo pasó por este lente. Sigue bajando — entra.",
+      frames: "FOTOS",
+      films: "FILMS",
+      enquire: "RESERVAR / CONSULTAR",
+      home: "INICIO",
     },
     studio: {
       label: "ESTUDIO HERMANO",
@@ -153,12 +145,8 @@ export const dictionary = {
       cta: "VISITAR THRULENSES STUDIO",
       nav: "STUDIO",
     },
-    intro: {
-      label: "00 — MANIFIESTO",
-      text: "Fotografía y cine de conciertos — hechos desde la valla, la cabina y la multitud, de noches de warehouse a los escenarios más grandes.",
-    },
     work: {
-      label: "01 — OBRA",
+      label: "01 — FOTOS",
       title: "LA OBRA",
       sub: "EDC primero — luego cada noche, agrupada por la luz en que fue disparada.",
       all: "TODAS LAS SERIES",
@@ -186,7 +174,7 @@ export const dictionary = {
     },
     viewer: { close: "CERRAR", prev: "ANT", next: "SIG" },
     archive: {
-      label: "02 — ARCHIVO",
+      label: "01 — CRÉDITOS",
       title: "EL ÍNDICE",
       sub: "Artistas, escenarios y el equipo detrás de cada frame.",
       artists: "ARTISTAS",
@@ -195,7 +183,7 @@ export const dictionary = {
       localScene: "+ LA ESCENA LOCAL",
     },
     films: {
-      label: "03 — FILMS",
+      label: "02 — VIDEOS",
       title: "IMAGEN EN MOVIMIENTO",
       sub: "Aftermovies, recaps y sets en vivo — editados al ritmo del kick.",
       featured: "DESTACADO",
@@ -207,7 +195,7 @@ export const dictionary = {
       follow: "SEGUIR",
     },
     booking: {
-      label: "04 — BOOKING",
+      label: "03 — CONTACTO",
       title: "RESERVA EL LENTE",
       sub: "Promotores, festivales, artistas y colectivos — cuéntame de la noche.",
       email: "EMAIL",

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   motion,
   useMotionValue,
@@ -11,11 +13,18 @@ import {
   useTransform,
 } from "framer-motion";
 import { ChromeWordmark } from "@/components/hero/ChromeWordmark";
-import { Sigil } from "@/components/chrome/Sigil";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { emit, useSignal } from "@/lib/intro";
 import { ramp } from "@/lib/motion";
-import { chapterPhotoIds, chapters, photoById, type Photo } from "@/lib/mockData";
+import { chapterPhotoIds, chapters, photoById, photos, videos, type Photo } from "@/lib/mockData";
+
+/** Old one-page anchors → the pages they became. */
+const LEGACY_HASHES: Record<string, string> = {
+  "#work": "/photos",
+  "#archive": "/photos#archive",
+  "#films": "/videos",
+  "#booking": "/contact",
+};
 
 const CINE = [0.77, 0, 0.175, 1] as const;
 const EXPO = [0.16, 1, 0.3, 1] as const;
@@ -58,18 +67,31 @@ function LiveClock() {
 }
 
 /**
- * Opening shot. The archive sits on a light table tilted away in 3D, its
+ * Landing. The archive sits on a light table tilted away in 3D, its
  * columns drifting in opposite directions; the chrome wordmark floats in
- * front, with only one line of copy for calm. Scrolling plays a camera
- * pull-back — the table tilts further and swells, the wordmark pushes
- * toward you and dissolves. The pointer adds a little parallax.
+ * front with the site's three doors beneath it — Photos, Videos, Contact.
+ * Scrolling plays a camera pull-back into the footer: the table tilts and
+ * swells, the name pushes toward you and dissolves. Pointer parallax.
  */
 export function Hero() {
   const { t } = useLanguage();
   const reduceMotion = useReducedMotion();
   const show = useSignal("introDone") || !!reduceMotion;
+  const router = useRouter();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+
+  // Shared links from the one-page era (/#films …) still land right.
+  useEffect(() => {
+    const target = LEGACY_HASHES[window.location.hash];
+    if (target) router.replace(target);
+  }, [router]);
+
+  const doors = [
+    { href: "/photos", label: t.nav.photos, sub: `${String(photos.length).padStart(3, "0")} ${t.hero.frames}` },
+    { href: "/videos", label: t.nav.videos, sub: `${String(videos.length).padStart(2, "0")} ${t.hero.films}` },
+    { href: "/contact", label: t.nav.contact, sub: t.hero.enquire },
+  ];
 
   const wallTilt = useTransform(scrollYProgress, [0, 1], [46, 66]);
   const wallScale = useTransform(scrollYProgress, [0, 1], [1, 1.4]);
@@ -97,7 +119,7 @@ export function Hero() {
   }, [reduceMotion, px, py]);
 
   return (
-    <section ref={ref} id="top" className="relative h-[190svh]">
+    <section ref={ref} id="top" className="relative h-[150svh]">
       <div className="sticky top-0 h-svh overflow-hidden [perspective:1300px]">
         {/* Light table */}
         <motion.div
@@ -186,16 +208,44 @@ export function Hero() {
               <ChromeWordmark priority sizes="(min-width: 1625px) 1040px, (min-width: 768px) 64vw, 94vw" />
             </motion.span>
           </h1>
-          <motion.span
-            className="label-block label-block--chrome mt-8 md:mt-10"
-            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={show ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 1, delay: 0.95, ease: EXPO }}
+          {/* The three doors */}
+          <nav
+            aria-label="Sections"
+            className="mt-10 grid w-full max-w-[880px] grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 md:mt-14"
           >
-            <Sigil className="mr-2 h-2.5 w-2.5 -translate-y-px text-void" />
-            {t.hero.bar}
-            <Sigil className="ml-2 h-2.5 w-2.5 -translate-y-px text-void" />
-          </motion.span>
+            {doors.map((door, i) => (
+              <motion.div
+                key={door.href}
+                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                animate={show ? { opacity: 1, y: 0 } : undefined}
+                transition={{ duration: 0.9, delay: 0.9 + i * 0.1, ease: EXPO }}
+              >
+                {/* Two layers so the hairline follows the razor-cut corners */}
+                <Link
+                  href={door.href}
+                  data-cursor="ENTER"
+                  className="cut group block bg-divider p-px transition-colors duration-300 hover:bg-transparent"
+                >
+                  <span className="cut flex items-center justify-between gap-4 bg-void px-5 py-4 text-left transition-colors duration-300 group-hover:chrome-plate group-hover:text-void sm:flex-col sm:items-start sm:py-5">
+                    <span className="flex items-baseline gap-3">
+                      <span className="font-mono text-[11px] tracking-[0.15em] text-mute group-hover:text-void/60">
+                        0{i + 1}
+                      </span>
+                      <span className="wide text-[19px] font-bold uppercase tracking-[0.14em] md:text-[21px]">{door.label}</span>
+                    </span>
+                    <span className="flex items-center gap-3 sm:w-full sm:justify-between">
+                      <span className="font-mono text-[10px] tracking-[0.15em] text-mute group-hover:text-void/70">
+                        {door.sub}
+                      </span>
+                      <span aria-hidden className="font-mono text-[14px] transition-transform duration-300 group-hover:translate-x-1">
+                        →
+                      </span>
+                    </span>
+                  </span>
+                </Link>
+              </motion.div>
+            ))}
+          </nav>
         </motion.div>
 
         {/* Meta rail */}

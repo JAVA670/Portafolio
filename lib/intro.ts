@@ -18,6 +18,11 @@ export function emit(signal: Signal) {
   listeners.forEach((listener) => listener());
 }
 
+/** Non-reactive read, e.g. to skip the preloader when returning to the landing. */
+export function isSignaled(signal: Signal) {
+  return state[signal];
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {

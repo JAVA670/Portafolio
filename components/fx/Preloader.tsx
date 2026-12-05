@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useLenis } from "lenis/react";
-import { emit, useSignal } from "@/lib/intro";
+import { emit, isSignaled, useSignal } from "@/lib/intro";
 import { ChromeWordmark } from "@/components/hero/ChromeWordmark";
 import { ChromeSigil } from "@/components/chrome/Ornaments";
 
@@ -20,7 +20,8 @@ export function Preloader() {
   const heroReady = useSignal("heroReady");
   const lenis = useLenis();
   const [count, setCount] = useState(0);
-  const [done, setDone] = useState(false);
+  // Coming back to the landing from another page: the intro already ran.
+  const [done, setDone] = useState(() => typeof window !== "undefined" && isSignaled("introDone"));
   const readyRef = useRef(false);
 
   useEffect(() => {
